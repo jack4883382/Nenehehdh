@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrimonio di Nunzio & Carla</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-beige: #faf6f0;
+            --envelope-color: #e6ded4;
+            --envelope-inside: #d4cbb3;
+            --gold: #d4af37;
+            --gold-dark: #aa841c;
+            --sage: #7d8c77;
+            --text-dark: #3a3530;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-beige);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Ambient Audio Control Floating Button */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--gold);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            transition: all 0.3s ease;
+        }
+        .audio-control:hover {
+            transform: scale(1.1);
+            background: var(--white);
+        }
+        .audio-control svg {
+            fill: var(--gold-dark);
+            width: 20px;
+            height: 20px;
+        }
+
+        /* 3D Cinematic Envelope Intro Overlay */
+        #envelope-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1715;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+            transition: opacity 1.5s ease-in-out, visibility 1.5s;
+        }
+
+        #envelope-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-container {
+            position: relative;
+            width: 90%;
+            max-width: 420px;
+            height: 600px;
+            transform-style: preserve-3d;
+            transition: transform 1s ease;
+            cursor: pointer;
+        }
+
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--envelope-color);
+            border-radius: 8px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            transform-style: preserve-3d;
+        }
+
+        .envelope-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            z-index: 2;
+        }
+
+        /* Envelope Flap Animation */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 210px solid transparent;
+            border-right: 210px solid transparent;
+            border-top: 250px solid var(--envelope-inside);
+            transform-origin: top center;
+            transition: transform 0.8s ease 0.5s;
+            z-index: 5;
+        }
+        @media(max-width: 450px) {
+            .flap {
+                border-left-width: 189px;
+                border-right-width: 189px;
+                border-top-width: 225px;
+            }
+        }
+
+        .envelope.open-animation .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Elegant Gold Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 220px;
+            left: 50%;
+            transform: translateX(-50%) scale(1);
+            width: 75px;
+            height: 75px;
+            background: radial-gradient(circle, #f1cb5b 0%, #d4af37 60%, #aa841c 100%);
+            border-radius: 50%;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #5c4308;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            font-size: 22px;
+            letter-spacing: 1px;
+            border: 2px dashed rgba(170, 132, 28, 0.4);
+            z-index: 10;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .wax-seal::after {
+            content: '';
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .envelope.open-animation .wax-seal {
+            transform: translateX(-50%) scale(0);
+            opacity: 0;
+        }
+
+        .envelope-text {
+            position: absolute;
+            bottom: 60px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            color: var(--text-dark);
+            letter-spacing: 2px;
+            font-size: 14px;
+            opacity: 0.8;
+            padding: 0 20px;
+        }
+        
+        .click-hint {
+            position: absolute;
+            bottom: 25px;
+            width: 100%;
+            text-align: center;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--gold-dark);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* Letter sliding out visualization */
+        .letter-preview {
+            position: absolute;
+            top: 15px;
+            left: 5%;
+            width: 90%;
+            height: 95%;
+            background: var(--white);
+            border-radius: 4px;
+            z-index: 3;
+            transition: transform 1s cubic-bezier(0.1,-0.1,0.25,1) 0.8s;
+            padding: 30px 15px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .envelope.open-animation .letter-preview {
+            transform: translateY(-120px) scale(0.95);
+        }
+
+        /* Main Content Styling (Beige, Ivory, Salvia and Gold Borders) */
+        .main-wrapper {
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fdfbf7;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+            border-left: 1px solid rgba(212, 175, 55, 0.2);
+            border-right: 1px solid rgba(212, 175, 55, 0.2);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .main-wrapper.visible {
+            opacity: 1;
+        }
+
+        /* Premium Floral Frames and Ornaments via SVG */
+        .floral-border-top {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+            margin-bottom: -20px;
+        }
+        .floral-border-bottom {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+            margin-top: -20px;
+            transform: rotate(180deg);
+        }
+
+        section {
+            padding: 50px 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Typography Accents */
+        .gold-shine {
+            background: linear-gradient(to right, #aa841c 20%, #f1cb5b 40%, #f1cb5b 60%, #aa841c 80%);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 4s linear infinite;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .wedding-title {
+            font-size: 16px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--sage);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .couple-names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 46px;
+            color: var(--text-dark);
+            margin: 20px 0;
+            line-height: 1.2;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .ampersand {
+            font-family: 'Cinzel', serif;
+            font-size: 28px;
+            display: block;
+            color: var(--gold-dark);
+            margin: 5px 0;
+        }
+
+        /* Fullscreen-like Slideshow inside Content Container */
+        .slideshow-container {
+            width: 100%;
+            height: 380px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            margin: 30px 0;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        /* Story Section */
+        .story-text {
+            font-style: italic;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #555;
+            padding: 0 15px;
+            position: relative;
+        }
+        
+        .story-text::before, .story-text::after {
+            content: '“';
+            font-family: 'Great Vibes', cursive;
+            font-size: 50px;
+            color: rgba(125, 140, 119, 0.3);
+            position: absolute;
+        }
+        .story-text::before { top: -25px; left: -5px; }
+        .story-text::after { bottom: -55px; right: -5px; content: '”'; }
+
+        /* Countdown Grid */
+        .countdown-container {
+            background: rgba(125, 140, 119, 0.08);
+            border: 1px dashed var(--gold);
+            padding: 25px 15px;
+            border-radius: 4px;
+            margin: 30px 0;
+        }
+        
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .countdown-number {
+            font-family: 'Cinzel', serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--gold-dark);
+        }
+
+        .countdown-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dark);
+            margin-top: 5px;
+        }
+
+        /* Agenda / Timeline Timestamps */
+        .timeline {
+            position: relative;
+            max-width: 100%;
+            margin: 40px auto 0 auto;
+            padding: 0 10px;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 1px;
+            background-color: var(--gold);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -0.5px;
+        }
+
+        .timeline-item {
+            padding: 10px 20px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+            text-align: right;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            right: -6px;
+            background-color: var(--white);
+            border: 2px solid var(--sage);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .left { left: 0; }
+        .right {
+            left: 50%;
+            text-align: left;
+        }
+
+        .right::after { left: -6px; }
+
+        .time {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--gold-dark);
+            font-size: 14px;
+        }
+
+        .event-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        /* Map Embeds & Location Buttons */
+        .map-box {
+            background: white;
+            border: 1px solid #eaeaea;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 30px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .map-box iframe {
+            border: none;
+            width: 100%;
+            height: 200px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--text-dark);
+            color: var(--white);
+            text-decoration: none;
+            padding: 12px 25px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background: transparent;
+            color: var(--text-dark);
+            border-color: var(--text-dark);
+        }
+
+        .btn-gold {
+            background: var(--gold-dark);
+        }
+        .btn-gold:hover {
+            background: transparent;
+            color: var(--gold-dark);
+            border-color: var(--gold-dark);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+        .btn-whatsapp:hover {
+            background: transparent;
+            color: #25D366;
+            border-color: #25D366;
+        }
+
+        /* RSVP Form Premium Styling */
+        .rsvp-form {
+            background: #fdfbf7;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 30px 20px;
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            background: var(--white);
+            font-family: inherit;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .gift-message {
+            background: rgba(212, 175, 55, 0.05);
+            border-left: 3px solid var(--gold);
+            padding: 20px;
+            margin: 40px 0;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        /* Falling Rice & Colombe Animation Elements */
+        .rice-particle {
+            position: absolute;
+            background: #fffdf5;
+            width: 4px;
+            height: 8px;
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 99;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Dove Animations floating across screen background */
+        .dove-canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .dove {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        /* Fireworks canvas at the bottom of the page */
+        #fireworks-canvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 500px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #888;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid #eaeaea;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Player Element -->
+    <button class="audio-control" id="audio-toggle" aria-label="Attiva/Disattiva Musica">
+        <svg id="audio-icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="audio-icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+    
+    <!-- Delicate Instrumental Soft Wedding Audio Track -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-beautiful-dream-493.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 3D Envelope Cinematic Intro Overlay Area -->
+    <div id="envelope-overlay">
+        <div class="envelope-container" onclick="openEnvelope()">
+            <div class="envelope" id="main-envelope">
+                <div class="flap"></div>
+                <div class="envelope-front">
+                    <div class="wax-seal">NC</div>
+                    <div class="envelope-text">
+                        <p style="font-size:11px; margin-bottom:5px;">INVITO AL MATRIMONIO DI</p>
+                        <h3 style="font-weight:400;">Nunzio & Carla</h3>
+                    </div>
+                    <div class="click-hint">Clicca per aprire</div>
+                </div>
+                <!-- Mini visual preview of letter coming out -->
+                <div class="letter-preview">
+                    <span style="font-family:'Great Vibes'; font-size:24px; color:var(--gold-dark)">Our Wedding</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Presentation Layout Frame -->
+    <div class="main-wrapper" id="content-layout">
+        
+        <!-- Ivory Gold Top Border SVG Frame Decorative Geometric Element -->
+        <svg class="floral-border-top" viewBox="0 0 500 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,0 H500 V40 C450,45 400,20 350,50 C300,80 250,30 200,60 C150,90 50,35 0,70 Z" fill="#ebdcb9" opacity="0.15"/>
+            <path d="M0,0 H500 V25 C420,35 380,10 300,40 C220,70 180,15 100,45 C50,65 20,30 0,35 Z" fill="#7d8c77" opacity="0.1"/>
+            <!-- Elegant lines representing borders -->
+            <line x1="20" y1="15" x2="480" y2="15" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="25" y1="20" x2="475" y2="20" stroke="#d4af37" stroke-width="0.5"/>
+        </svg>
+
+        <!-- Header Hero Presentation Section Cover -->
+        <section style="padding-top:20px;">
+            <div class="wedding-title">Our Wedding</div>
+            <h1 class="couple-names">
+                Nunzio Caruso <span class="ampersand">&</span> Carla Gueli
+            </h1>
+            <p style="letter-spacing: 2px; font-size: 12px; text-transform: uppercase; margin-top: 15px; color: var(--sage); font-weight: 600;">
+                25 Maggio 2027 • Niscemi
+            </p>
+        </section>
+
+        <!-- Slideshow Fullscreen Simulation Component Area -->
+        <div class="slideshow-container">
+            <!-- Utilizing beautiful premium abstract wedding scenery backgrounds -->
+            <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1519225495810-7512c696505a?q=80&width=600&auto=format&fit=crop');"></div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&width=600&auto=format&fit=crop');"></div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&width=600&auto=format&fit=crop');"></div>
+        </div>
+
+        <!-- Animated Floating Dove Area Framework Background Layer -->
+        <div class="dove-canvas" id="dove-layer"></div>
+
+        <!-- Section: La Nostra Storia Romance Narrative -->
+        <section id="storia">
+            <h2 class="gold-shine" style="font-size: 22px; margin-bottom: 25px;">La Nostra Storia</h2>
+            <p class="story-text">
+                Il destino ci ha fatto incontrare, l'amore ci ha uniti, e la grazia ci guiderà in questo nuovo bellissimo cammino. Condividere questo giorno speciale con le persone che più amiamo al mondo renderà l'inizio del nostro viaggio indimenticabile.
+            </p>
+        </section>
+
+        <!-- Section: Official Countdown Widget Grid Display Block -->
+        <section id="countdown">
+            <h3 style="font-family:'Cinzel', serif; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-bottom:15px;">Il grande giorno si avvicina</h3>
+            <div class="countdown-container">
+                <div class="countdown-grid">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">00</span>
+                        <span class="countdown-label">Giorni</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">Ore</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">Minuti</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">Secondi</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Cerimonia & Celebrazione Locations + Custom Timeline Grid -->
+        <section id="dettagli">
+            <h2 class="gold-shine" style="font-size: 22px; margin-bottom: 35px;">I Dettagli della Giornata</h2>
+            
+            <!-- Agenda / Timeline Graphic component layout -->
+            <div class="timeline">
+                <div class="timeline-item left">
+                    <div class="time">15:30</div>
+                    <div class="event-title">Il Sacro Sì</div>
+                    <p style="font-size:12px; color:#666;">Chiesa Madre, Niscemi</p>
+                </div>
+                <div class="timeline-item right">
+                    <div class="time">19:30</div>
+                    <div class="event-title">Il Ricevimento</div>
+                    <p style="font-size:12px; color:#666;">Sala La Rondine</p>
+                </div>
+            </div>
+
+            <!-- Cerimonia Card Component Location 1 -->
+            <div class="map-box" style="margin-top: 50px;">
+                <span style="font-size: 24px;">⛪</span>
+                <h3 style="font-family:'Cinzel', serif; font-size:16px; margin: 10px 0;">La Cerimonia</h3>
+                <p style="font-size:14px; font-weight:600; color:var(--sage);">Ore 15:30</p>
+                <p style="font-size:13px; margin-top:5px; color:#555;">Chiesa Madre - Maria Santissima d’Itria<br>Piazza Maggiore, Niscemi (CL)</p>
+                
+                <!-- Explicit Google Map Embedded Frame for Location 1 -->
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3184.225574384976!2d14.3901991!3d37.1473634!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1311bda3bdfb32eb%3A0x102f9024f2b1c2ee!2sChiesa%20Madre%20Santa%20Maria%20d&#39;Itria!5e0!3m2!1sit!2sit!4v1710000000000!5m2!1sit!2sit" allowfullscreen="" loading="lazy"></iframe>
+                
+                <a href="https://maps.app.goo.gl/3A7fC6D7UjH2y8u66" target="_blank" class="btn-action">🌍 Come Arrivare</a>
+            </div>
+
+            <!-- Ricevimento Card Component Location 2 -->
+            <div class="map-box">
+                <span style="font-size: 24px;">🍽️</span>
+                <h3 style="font-family:'Cinzel', serif; font-size:16px; margin: 10px 0;">Il Ricevimento</h3>
+                <p style="font-size:14px; font-weight:600; color:var(--sage);">A seguire</p>
+                <p style="font-size:13px; margin-top:5px; color:#555;">Sala Ricevimenti La Rondine<br>Contrada Spedalotto Vigne, Mirabella Imbaccari (CT)</p>
+                
+                <!-- Explicit Google Map Embedded Frame for Location 2 -->
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3182.203672802014!2d14.4326532!3d37.3258832!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x13110fa9ca2f33f3%3A0xd9959e74d156637b!2sSala%20Ricevimenti%20La%20Rondine!5e0!3m2!1sit!2sit!4v1710000000001!5m2!1sit!2sit" allowfullscreen="" loading="lazy"></iframe>
+                
+                <a href="https://maps.app.goo.gl/LPhP1q7pZf3YpURy5" target="_blank" class="btn-action">🌍 Come Arrivare</a>
+            </div>
+        </section>
+
+        <!-- Section: Gift Message Preference Info Bar Card -->
+        <section style="padding: 10px 25px;">
+            <div class="gift-message">
+                <span style="font-size: 18px; display:block; margin-bottom: 5px;">💌</span>
+                "Il pensiero più bello che possiate farci è la vostra presenza nel nostro giorno più importante. Se desiderate farci un omaggio, si gradisce regalo in busta."
+            </div>
+        </section>
+
+        <!-- Section: Form Submission RSVP / Presenza Invitati -->
+        <section id="rsvp">
+            <h2 class="gold-shine" style="font-size: 22px; margin-bottom: 10px;">R.S.V.P.</h2>
+            <p style="font-size:13px; margin-bottom:25px; color:#666;">È gradita gentilmente la conferma entro il <strong>2 Maggio 2027</strong></p>
+            
+            <form class="rsvp-form" id="wedding-rsvp-form" onsubmit="sendRSVP(event)">
+                <div class="form-group">
+                    <label for="guest-name">Nome e Cognome Invitato/i</label>
+                    <input type="text" id="guest-name" required placeholder="Es. Famiglia Caruso / Mario Rossi">
+                </div>
+                <div class="form-group">
+                    <label for="guest-count">Numero di Partecipanti</label>
+                    <select id="guest-count">
+                        <option value="1">1 Persona</option>
+                        <option value="2" selected>2 Persone</option>
+                        <option value="3">3 Persone</option>
+                        <option value="4">4 Persone</option>
+                        <option value="5">5+ Persone</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="guest-notes">Note particolari (Intolleranze / Menu Bimbi)</label>
+                    <input type="text" id="guest-notes" placeholder="Es. Nessuna / Una celiachia">
+                </div>
+                
+                <button type="submit" class="btn-action btn-gold" style="width:100%; margin-top:5px; font-size:13px;">Conferma Presenza</button>
+            </form>
+            
+            <p style="font-size:12px; color:#888; margin: 20px 0 10px 0;">Oppure conferma direttamente via chat:</p>
+            <a href="https://wa.me/393331234567?text=Ciao%20Nunzio%20e%20Carla%2C%20confermo%20la%20mia%20presenza..." target="_blank" class="btn-action btn-whatsapp" style="margin-top:0;">
+                <svg width="16" height="16" fill="currentColor" style="margin-right:8px; vertical-align:middle;" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 .83 13.447l.552-2.013a6.741 6.741 0 0 1-.341-2.148c0-3.72 3.024-6.744 6.744-6.744a6.737 6.737 0 0 1 4.77 1.975c1.275 1.275 1.978 2.978 1.978 4.773 0 3.72-3.024 6.744-6.744 6.744a6.741 6.741 0 0 1-3.197-.81L2.83 14.284l1.714-.563A6.741 6.741 0 0 1 4.22 12.03c0-3.72 3.024-6.744 6.744-6.744a6.742 6.742 0 0 1 4.772 1.976zm-2.208 6.57c-.158-.079-1.077-.531-1.243-.592-.166-.061-.287-.091-.407.091c-.12.18-.465.531-.57.651c-.105.12-.21.134-.368.055a4.884 4.884 0 0 1-1.365-.84c-.328-.293-.55-.654-.614-.764-.064-.11-.007-.169.049-.224c.05-.05.11-.129.165-.194c.055-.065.074-.11.11-.183c.037-.074.019-.139-.01-.194c-.029-.055-.287-.693-.394-.95c-.104-.25-.21-.215-.287-.219c-.074-.004-.159-.004-.244-.004a.465.465 0 0 0-.336.157c-.117.129-.447.437-.447 1.064c0 .628.456 1.233.52 1.318c.064.084.896 1.368 2.17 1.918c.303.131.539.209.724.267c.302.096.577.082.795.05c.243-.036.747-.306.852-.602c.104-.297.104-.551.073-.605c-.032-.054-.118-.085-.276-.164z"/></svg> 
+                Rispondi su WhatsApp
+            </a>
+        </section>
+
+        <!-- HTML5 Canvas Background Element rendering realistic fireworks simulation -->
+        <canvas id="fireworks-canvas"></canvas>
+
+        <!-- Ivory Gold Bottom Border SVG Geometric Line Element Frame Frame -->
+        <svg class="floral-border-bottom" viewBox="0 0 500 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,0 H500 V40 C450,45 400,20 350,50 C300,80 250,30 200,60 C150,90 50,35 0,70 Z" fill="#ebdcb9" opacity="0.15"/>
+            <path d="M0,0 H500 V25 C420,35 380,10 300,40 C220,70 180,15 100,45 C50,65 20,30 0,35 Z" fill="#7d8c77" opacity="0.1"/>
+            <line x1="20" y1="15" x2="480" y2="15" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 4"/>
+        </svg>
+
+        <footer>
+            <p>Nunzio & Carla • 25.05.2027 • Ti aspettiamo!</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript Interactive Scripts Engine logic -->
+    <script>
+        // Opening Envelope Cinematic Interaction Flow
+        function openEnvelope() {
+            const envelope = document.getElementById('main-envelope');
+            const overlay = document.getElementById('envelope-overlay');
+            const layout = document.getElementById('content-layout');
+            const audio = document.getElementById('bg-music');
+            const playIcon = document.getElementById('audio-icon-play');
+            const pauseIcon = document.getElementById('audio-icon-pause');
+
+            envelope.classList.add('open-animation');
+            
+            // Try playing audio softly upon click exploration interaction
+            setTimeout(() => {
+                audio.play().then(() => {
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
+                }).catch(e => console.log("Audio waiting for explicit configuration interaction."));
+            }, 600);
+
+            // Smoothly remove overlay showing majestic inner layouts
+            setTimeout(() => {
+                overlay.classList.add('opened');
+                layout.classList.add('visible');
+                // Trigger natural falling celebratory rice effects
+                initRiceRain();
+                // Spawn floating elegant birds/doves
+                initDoves();
+                // Init fireworks canvas loop loop
+                initFireworks();
+            }, 1600);
+        }
+
+        // Ambient Audio Track Trigger Toggles
+        const audioBtn = document.getElementById('audio-toggle');
+        const audioTrack = document.getElementById('bg-music');
+        audioBtn.addEventListener('click', () => {
+            const playIcon = document.getElementById('audio-icon-play');
+            const pauseIcon = document.getElementById('audio-icon-pause');
+            if (audioTrack.paused) {
+                audioTrack.play();
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+            } else {
+                audioTrack.pause();
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+            }
+        });
+
+        // Autoplay Premium Fading Slideshow Layout Core
+        let activeSlideIndex = 0;
+        const totalSlides = document.querySelectorAll('.slide');
+        setInterval(() => {
+            totalSlides[activeSlideIndex].classList.remove('active');
+            activeSlideIndex = (activeSlideIndex + 1) % totalSlides.length;
+            totalSlides[activeSlideIndex].classList.add('active');
+        }, 4500);
+
+        // Core Automatic Live Structural Precise Countdown Timer Target: May 25, 2027, 15:30
+        const weddingDateTarget = new Date("May 25, 2027 15:30:00").getTime();
+        const intervalTimer = setInterval(() => {
+            const timeNow = new Date().getTime();
+            const difference = weddingDateTarget - timeNow;
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+
+            if (difference < 0) {
+                clearInterval(intervalTimer);
+                document.getElementById("countdown").innerHTML = "<h3>Oggi è il grande giorno!</h3>";
+            }
+        }, 1000);
+
+        // Falling Rice Matrix Simulation Particles
+        function initRiceRain() {
+            const layout = document.getElementById('content-layout');
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const rice = document.createElement('div');
+                    rice.classList.add('rice-particle');
+                    rice.style.left = Math.random() * window.innerWidth + 'px';
+                    rice.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(rice);
+                    
+                    // Remove particle item afterwards cleanly
+                    setTimeout(() => rice.remove(), 5000);
+                }, i * 150);
+            }
+        }
+
+        // Floating Doves Background Canvas Animation elements generator
+        function initDoves() {
+            const container = document.getElementById('dove-layer');
+            const svgDove = `<svg viewBox="0 0 24 24" fill="#7d8c77"><path d="M21.5,10.65C21.1,10.22 18,7.37 14,8.5C13.23,6.23 11,4.5 8.5,4.5C5.46,4.5 3,6.96 3,10C3,11.54 3.63,12.93 4.65,13.94C4.05,15.7 4.71,17.65 6,19C7.35,20.29 9.3,20.95 11.06,20.35C12.07,21.37 13.46,22 15,22C18.04,22 20.5,19.54 20.5,16.5C20.5,14 18.77,11.77 16.5,11C17.63,7 20.78,3.9 21.21,3.5C21.43,3.28 21.43,2.92 21.21,2.7C20.97,2.46 20.61,2.46 20.39,2.7C19.96,3.12 16.87,6.27 12.87,5.13C12.21,5.04 11.55,5 10.88,5C10.21,5 9.55,5.04 8.89,5.13C4.89,6.27 1.8,3.12 1.37,2.7C1.15,2.46 0.79,2.46 0.55,2.7C0.33,2.92 0.33,3.28 0.55,3.5C0.98,3.9 4.13,7 5.26,11C2.98,11.77 1.25,14 1.25,16.5C1.25,19.54 3.71,22 6.75,22C8.29,22 9.68,21.37 10.69,20.35C12.45,20.95 14.4,20.29 15.75,19C17.04,17.65 17.7,15.7 17.1,13.94C18.12,12.93 18.75,11.54 18.75,10C18.75,8.85 18.4,7.78 17.8,6.88C19.78,8.21 21.14,10.05 21.5,10.65Z"/></svg>`;
+            
+            for(let j=0; j<4; j++) {
+                const doveEl = document.createElement('div');
+                doveEl.classList.add('dove');
+                doveEl.innerHTML = svgDove;
+                doveEl.style.top = (200 + Math.random() * 600) + 'px';
+                doveEl.style.left = '-40px';
+                container.appendChild(doveEl);
+
+                // Simple linear flight animation algorithm paths logic
+                let posX = -40;
+                let posY = parseInt(doveEl.style.top);
+                let speedX = 1 + Math.random() * 1.5;
+                let sinWeight = Math.random() * 2;
+
+                function fly() {
+                    posX += speedX;
+                    doveEl.style.left = posX + 'px';
+                    doveEl.style.top = (posY + Math.sin(posX / 30) * sinWeight * 5) + 'px';
+                    
+                    if (posX < window.innerWidth + 40) {
+                        requestAnimationFrame(fly);
+                    } else {
+                        posX = -40; // loop pathway layout
+                        posY = (200 + Math.random() * 600);
+                        requestAnimationFrame(fly);
+                    }
+                }
+                setTimeout(fly, j * 3000);
+            }
+        }
+
+        // WhatsApp Custom Package Dispatch URL Forwarding for RSVP submit interaction events
+        function sendRSVP(event) {
+            event.preventDefault();
+            const name = document.getElementById('guest-name').value;
+            const count = document.getElementById('guest-count').value;
+            const notes = document.getElementById('guest-notes').value || "Nessuna nota";
+            
+            const message = `Ciao Nunzio e Carla! Con grande gioia vi confermo la presenza all'invito del vostro matrimonio.%0A%0A*Nome:* ${encodeURIComponent(name)}%0A*Partecipanti:* ${count}%0A*Note/Intolleranze:* ${encodeURIComponent(notes)}`;
+            const whatsappURL = `https://wa.me/393331234567?text=${message}`;
+            
+            window.open(whatsappURL, '_blank');
+        }
+
+        // HTML5 High-Performance Canvas Realistic Fireworks Algorithm Engine Loops
+        function initFireworks() {
+            const canvas = document.getElementById("fireworks-canvas");
+            const ctx = canvas.getContext("2d");
+            
+            function resizeCanvas() {
+                canvas.width = canvas.parentElement.offsetWidth;
+                canvas.height = 450;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            let particles = [];
+
+            class FireworkParticle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    this.radius = Math.random() * 2.5 + 0.5;
+                    this.velocity = {
+                        x: (Math.random() - 0.5) * 6,
+                        y: (Math.random() - 0.5) * 6
+                    };
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.015 + 0.008;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                update() {
+                    this.velocity.y += 0.04; // gravity pulling effect logic
+                    this.x += this.velocity.x;
+                    this.y += this.velocity.y;
+                    this.alpha -= this.decay;
+                }
+            }
+
+            function createExplosion(x, y) {
+                const colors = ['#f1cb5b', '#d4af37', '#aa841c', '#ffffff', '#7d8c77'];
+                const selectedColor = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 40; i++) {
+                    particles.push(new FireworkParticle(x, y, selectedColor));
+                }
+            }
+
+            function animationLoop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Random spawn explosions metrics parameters layout
+                if (Math.random() < 0.04) {
+                    const randX = Math.random() * canvas.width;
+                    const randY = 100 + Math.random() * 200;
+                    createExplosion(randX, randY);
+                }
+
+                particles.forEach((particle, index) => {
+                    if (particle.alpha <= 0) {
+                        particles.splice(index, 1);
+                    } else {
+                        particle.update();
+                        particle.draw();
+                    }
+                });
+
+                requestAnimationFrame(animationLoop);
+            }
+            animationLoop();
+        }
+    </script>
+</body>
+</html>
